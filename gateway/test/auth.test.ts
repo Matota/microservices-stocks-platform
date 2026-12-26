@@ -90,3 +90,20 @@ test('strips forged identity headers on public routes', async () => {
     assert.equal(received[0]['x-user-id'], undefined);
     assert.equal(received[0]['x-user-email'], undefined);
 });
+
+const post = (path: string, headers: Record<string, string> = {}) =>
+    fetch(`${gatewayUrl}${path}`, { method: 'POST', headers });
+
+for (const path of ['/stocks', '/stocks/AAPL/quote']) {
+    test(`POST ${path} needs a login`, async () => {
+        assert.equal((await post(path)).status, 401);
+        assert.equal(received.length, 0);
+
+        const token = jwt.sign({ id: 'alice', email: 'alice@test.com' }, SECRET);
+        assert.equal((await post(path, { authorization: `Bearer ${token}` })).status, 200);
+    });
+
+    test(`GET ${path} stays public`, async () => {
+        assert.equal((await get(path, {})).status, 200);
+    });
+}
