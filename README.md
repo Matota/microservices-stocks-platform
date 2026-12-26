@@ -64,7 +64,13 @@ graph TD
    *This starts Postgres, Redis, RabbitMQ, and all 4 services.*
    *First run may take a moment to build images and initialize databases.*
 
-3. **Verify**:
+3. **Create or update the portfolio tables** (first run, and after a schema change):
+   ```bash
+   docker-compose exec portfolio-service npx prisma db push --accept-data-loss
+   ```
+   *Prisma asks for the flag because it adds a unique key on trades. Existing trades are kept.*
+
+4. **Verify**:
    The API Gateway is available at `http://localhost:8080`.
 
 ## API Usage
@@ -80,6 +86,8 @@ graph TD
 
 ### Portfolio
 *Requires Header: `Authorization: Bearer <token>`*
+
+Trades also need an `Idempotency-Key` header: any unique string, such as a UUID. Send the same key when you retry a trade, and it runs only once. Reusing a key for a different trade returns 409.
 - **Buy Stock**: `POST /portfolio/trade` { symbol, shares: 10, action: "BUY" }
 - **Get Portfolio**: `GET /portfolio`
 

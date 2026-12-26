@@ -17,10 +17,14 @@ model PortfolioItem {
 }
 
 model Trade {
-  id        String   @id @default(uuid())
-  userId    String
-  symbol    String
-  shares    Int
-  price     Float
-  timestamp DateTime @default(now())
+  id             String   @id @default(uuid())
+  userId         String
+  // Null only on trades made before keys were required.
+  idempotencyKey String?
+  symbol         String
+  shares         Int
+  price          Float
+  timestamp      DateTime @default(now())
+
+  @@unique([userId, idempotencyKey])
 }
