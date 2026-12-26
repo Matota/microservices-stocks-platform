@@ -3,6 +3,10 @@ import jwt from 'jsonwebtoken';
 import { UserPayload } from 'stock-common';
 
 export const currentUser = (req: Request, res: Response, next: NextFunction) => {
+    // Services trust these headers, so only the gateway may set them.
+    delete req.headers['x-user-id'];
+    delete req.headers['x-user-email'];
+
     if (!req.headers.authorization) {
         return next();
     }
