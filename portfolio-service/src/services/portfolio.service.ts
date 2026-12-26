@@ -1,7 +1,7 @@
 import { Prisma, PrismaClient, PortfolioItem, Trade } from '@prisma/client';
 import axios from 'axios';
-import { broker } from './message-broker';
-import { EventType, TradeExecutedEvent } from 'stock-common';
+import { EventType } from 'stock-common';
+import { saveEvent } from './outbox';
 
 const prisma = new PrismaClient();
 const STOCKS_SERVICE_URL = process.env.STOCKS_SERVICE_URL || 'http://stocks-service:3000';
@@ -35,10 +35,9 @@ export class PortfolioService {
             throw new Error('Failed to fetch stock price');
         }
 
-        // 3. Transaction: Record Trade & Update Portfolio
-        let result: Trade;
+        // 3. Transaction: Record Trade, Update Portfolio & Save Event
         try {
-            result = await this.recordTrade(userId, idempotencyKey, request, price);
+            return await this.recordTrade(userId, idempotencyKey, request, price);
         } catch (error) {
             // A simultaneous retry with the same key committed first
             if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
@@ -47,22 +46,6 @@ export class PortfolioService {
             }
             throw error;
         }
-
-        // 4. Publish Event
-        const event: TradeExecutedEvent = {
-            type: EventType.TradeExecuted,
-            data: {
-                id: result.id,
-                userId: result.userId,
-                symbol: result.symbol,
-                shares: result.shares,
-                price: result.price,
-                timestamp: result.timestamp // Type mismatch fix might be needed if Date objects, but common uses Date.
-            }
-        };
-        await broker.publish('trade.executed', event);
-
-        return result;
     }
 
     private async recordTrade(
@@ -93,6 +76,18 @@ export class PortfolioService {
                     create: { userId, symbol, shares },
                 });
             }
+
+            await saveEvent(tx, 'trade.executed', {
+                type: EventType.TradeExecuted,
+                data: {
+                    id: trade.id,
+                    userId: trade.userId,
+                    symbol: trade.symbol,
+                    shares: trade.shares,
+                    price: trade.price,
+                    timestamp: trade.timestamp,
+                },
+            });
 
             return trade;
         });

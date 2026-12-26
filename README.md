@@ -111,3 +111,4 @@ This project demonstrates the migration from a monolithic design to microservice
 
 ### Async Communication
 - **RabbitMQ** is used to decouple the Portfolio service from downstream consumers (e.g., Notification Service, Analytics) via the `TradeExecuted` event.
+- **Outbox**: each trade and its event are saved in one database transaction, then a background loop sends the event. If RabbitMQ is down, events wait in the `OutboxEvent` table. An event can occasionally be sent twice, so consumers should skip a message ID they have already handled.
