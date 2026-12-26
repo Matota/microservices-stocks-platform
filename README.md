@@ -74,6 +74,7 @@ graph TD
 - **Login**: `POST /auth/login` { email, password } -> Returns `token`
 
 ### Stocks
+*Creating stocks and adding quotes requires `Authorization: Bearer <token>`. Reading is public.*
 - **Create Stock**: `POST /stocks` { symbol, name }
 - **Add Quote**: `POST /stocks/:symbol/quote` { price }
 - **Get Quote**: `GET /stocks/:symbol/quote`
