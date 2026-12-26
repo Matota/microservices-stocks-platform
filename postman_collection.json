@@ -62,7 +62,12 @@
                     "name": "Create Stock",
                     "request": {
                         "method": "POST",
-                        "header": [],
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
                         "body": {
                             "mode": "raw",
                             "raw": "{\"symbol\": \"AAPL\", \"name\": \"Apple Inc.\"}",
@@ -79,7 +84,12 @@
                     "name": "Add Quote",
                     "request": {
                         "method": "POST",
-                        "header": [],
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
                         "body": {
                             "mode": "raw",
                             "raw": "{\"price\": 150.50}",

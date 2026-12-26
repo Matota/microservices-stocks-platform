@@ -22,8 +22,11 @@ app.use('/auth', createProxyMiddleware({
 }));
 
 // Stocks Service Proxy
-// Public read, maybe protected write. simpler to just proxy for now.
-app.use('/stocks', createProxyMiddleware({
+// Reads are public. Writes need a login, because trades use these prices.
+const requireAuthToWrite: express.RequestHandler = (req, res, next) =>
+    ['GET', 'HEAD', 'OPTIONS'].includes(req.method) ? next() : requireAuth(req, res, next);
+
+app.use('/stocks', requireAuthToWrite, createProxyMiddleware({
     target: STOCKS_SERVICE_URL,
     changeOrigin: true,
     pathRewrite: {

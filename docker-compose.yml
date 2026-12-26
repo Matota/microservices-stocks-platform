@@ -62,7 +62,8 @@ services:
       dockerfile: stocks-service/Dockerfile
     container_name: stocks-service
     ports:
-      - "3002:3000"
+      # Local only: this service does not check logins, so outside callers must use the gateway.
+      - "127.0.0.1:3002:3000"
     environment:
       - DATABASE_URL=postgresql://micro_user:micro_pass@postgres:5432/stocks_db?schema=public
       - REDIS_URL=redis://redis:6379

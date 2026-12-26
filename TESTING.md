@@ -28,13 +28,14 @@ curl -X POST http://localhost:8080/auth/login \
      -d '{"email": "test@test.com", "password": "password123"}'
 ```
 > [!TIP]
-> Copy the `token` from the response for the Portfolio steps.
+> Copy the `token` from the response for the Stocks and Portfolio steps.
 
-### 2. Stocks Service (Public Endpoints)
+### 2. Stocks Service (Writes Need a Token, Reads Are Public)
 
 **Create a stock:**
 ```bash
 curl -X POST http://localhost:8080/stocks \
+     -H "Authorization: Bearer <YOUR_TOKEN>" \
      -H "Content-Type: application/json" \
      -d '{"symbol": "AAPL", "name": "Apple Inc."}'
 ```
@@ -42,6 +43,7 @@ curl -X POST http://localhost:8080/stocks \
 **Add a quote:**
 ```bash
 curl -X POST http://localhost:8080/stocks/AAPL/quote \
+     -H "Authorization: Bearer <YOUR_TOKEN>" \
      -H "Content-Type: application/json" \
      -d '{"price": 150.50}'
 ```
