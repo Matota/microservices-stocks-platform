@@ -61,6 +61,7 @@ Replace `<YOUR_TOKEN>` with the token from the login step.
 curl -X POST http://localhost:8080/portfolio/trade \
      -H "Content-Type: application/json" \
      -H "Authorization: Bearer <YOUR_TOKEN>" \
+     -H "Idempotency-Key: $(uuidgen)" \
      -d '{"symbol": "AAPL", "shares": 10, "action": "BUY"}'
 ```
 
@@ -76,3 +77,12 @@ If you want to bypass the gateway, you can access services directly:
 - **Auth**: `http://localhost:3001`
 - **Stocks**: `http://localhost:3002`
 - **Portfolio**: `http://localhost:3003`
+
+## Automated Tests
+
+The portfolio tests need an empty Postgres database. They delete its trades, so do not point them at real data.
+```bash
+(cd shared && npm install && npm run build)
+cd portfolio-service && npm install && npx prisma generate
+TEST_DATABASE_URL=postgresql://user:pass@localhost:5432/portfolio_test npm test
+```
